@@ -209,6 +209,12 @@
     <ClCompile Include="..\..\..\librtt\Rtt_LuaLibNative.cpp" />
     <ClCompile Include="..\..\..\librtt\Rtt_LuaLibOpenAL.cpp" />
     <ClCompile Include="..\..\..\librtt\Rtt_LuaLibSQLite.cpp" />
+    <ClCompile Include="..\..\..\librtt\Rtt_LuaLibHarfBuzz.c" />
+    <ClCompile Include="..\..\..\external\harfbuzz\src\harfbuzz.cc">
+      <PreprocessorDefinitions>HB_NO_DRAW;HB_NO_AAT_SHAPE;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <CompileAs>CompileAsCpp</CompileAs>
+      <AdditionalOptions>/bigobj /utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
     <ClCompile Include="..\..\..\librtt\Rtt_LuaLibSystem.cpp" />
     <ClCompile Include="..\..\..\librtt\Rtt_LuaProxy.cpp" />
     <ClCompile Include="..\..\..\librtt\Rtt_LuaProxyVTable.cpp" />

@@ -47,6 +47,21 @@ The easiest and recommended way to get started with Solar2D is to download binar
 ### API documentation and guides
 Exhaustive Solar2D API documentation, as well as getting started and more advanced guides are available on [docs.coronalabs.com](https://docs.coronalabs.com).
 
+### Shaping bitmap text
+
+On macOS, Windows, Android, iOS and tvOS, `require("harfbuzz")` exposes the
+engine's OpenType shaper. Load the bytes of a font once with
+`local font = require("harfbuzz").newFont(fontData)`. For each run of text
+with a single script and direction, call
+`font:shape(text, "Deva", "ltr", "hi")`. The last three arguments are optional.
+HarfBuzz infers omitted properties from the run and its default language.
+
+The result is an array in drawing order. Each entry contains the font's glyph
+ID and the zero-based UTF-8 byte offset of its source cluster. Multiple glyphs
+can share an offset. Applications using bitmap fonts supply their own artwork
+and placement metrics. The data passed to `newFont` must preserve the glyph
+IDs of that artwork.
+
 ## Source Code and licensing
 Solar2D is licensed under [MIT](LICENSE) open source license.
 

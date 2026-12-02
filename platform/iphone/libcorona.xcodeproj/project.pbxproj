@@ -122,6 +122,8 @@
 		000DCBE512B05F3E00042A5E /* Rtt_LuaLibSQLite.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 000DCB0C12B05F3E00042A5E /* Rtt_LuaLibSQLite.cpp */; };
 		000DCBE612B05F3E00042A5E /* Rtt_LuaLibSQLite.h in Headers */ = {isa = PBXBuildFile; fileRef = 000DCB0D12B05F3E00042A5E /* Rtt_LuaLibSQLite.h */; };
 		000DCBE712B05F3E00042A5E /* Rtt_LuaLibSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 000DCB0E12B05F3E00042A5E /* Rtt_LuaLibSystem.cpp */; };
+		B921D706DFB29892E7827711 /* Rtt_LuaLibHarfBuzz.c in Sources */ = {isa = PBXBuildFile; fileRef = EC9920C2AF3B4EB8D655F7F3 /* Rtt_LuaLibHarfBuzz.c */; };
+		3D446BCD8A44DAFB2F6135AF /* harfbuzz.cc in Sources */ = {isa = PBXBuildFile; fileRef = 1348A6417E0B87A1EADE5F67 /* harfbuzz.cc */; settings = {COMPILER_FLAGS = "-DHB_NO_DRAW -DHB_NO_AAT_SHAPE -fvisibility=hidden"; }; };
 		000DCBE812B05F3E00042A5E /* Rtt_LuaLibSystem.h in Headers */ = {isa = PBXBuildFile; fileRef = 000DCB0F12B05F3E00042A5E /* Rtt_LuaLibSystem.h */; };
 		000DCBE912B05F3E00042A5E /* Rtt_LuaProxy.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 000DCB1012B05F3E00042A5E /* Rtt_LuaProxy.cpp */; };
 		000DCBEA12B05F3E00042A5E /* Rtt_LuaProxy.h in Headers */ = {isa = PBXBuildFile; fileRef = 000DCB1112B05F3E00042A5E /* Rtt_LuaProxy.h */; };
@@ -776,6 +778,8 @@
 		000DCB0C12B05F3E00042A5E /* Rtt_LuaLibSQLite.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Rtt_LuaLibSQLite.cpp; sourceTree = "<group>"; };
 		000DCB0D12B05F3E00042A5E /* Rtt_LuaLibSQLite.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Rtt_LuaLibSQLite.h; sourceTree = "<group>"; };
 		000DCB0E12B05F3E00042A5E /* Rtt_LuaLibSystem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Rtt_LuaLibSystem.cpp; sourceTree = "<group>"; };
+		EC9920C2AF3B4EB8D655F7F3 /* Rtt_LuaLibHarfBuzz.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = Rtt_LuaLibHarfBuzz.c; path = ../../librtt/Rtt_LuaLibHarfBuzz.c; sourceTree = SOURCE_ROOT; };
+		1348A6417E0B87A1EADE5F67 /* harfbuzz.cc */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = harfbuzz.cc; path = ../../external/harfbuzz/src/harfbuzz.cc; sourceTree = SOURCE_ROOT; };
 		000DCB0F12B05F3E00042A5E /* Rtt_LuaLibSystem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Rtt_LuaLibSystem.h; sourceTree = "<group>"; };
 		000DCB1012B05F3E00042A5E /* Rtt_LuaProxy.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Rtt_LuaProxy.cpp; sourceTree = "<group>"; };
 		000DCB1112B05F3E00042A5E /* Rtt_LuaProxy.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Rtt_LuaProxy.h; sourceTree = "<group>"; };
@@ -1475,6 +1479,8 @@
 				000DCB0C12B05F3E00042A5E /* Rtt_LuaLibSQLite.cpp */,
 				000DCB0D12B05F3E00042A5E /* Rtt_LuaLibSQLite.h */,
 				000DCB0E12B05F3E00042A5E /* Rtt_LuaLibSystem.cpp */,
+				EC9920C2AF3B4EB8D655F7F3 /* Rtt_LuaLibHarfBuzz.c */,
+				1348A6417E0B87A1EADE5F67 /* harfbuzz.cc */,
 				000DCB0F12B05F3E00042A5E /* Rtt_LuaLibSystem.h */,
 				000DCB1012B05F3E00042A5E /* Rtt_LuaProxy.cpp */,
 				000DCB1112B05F3E00042A5E /* Rtt_LuaProxy.h */,
@@ -2792,6 +2798,8 @@
 				000DCBDF12B05F3E00042A5E /* Rtt_LuaLibPhysics.cpp in Sources */,
 				000DCBE512B05F3E00042A5E /* Rtt_LuaLibSQLite.cpp in Sources */,
 				000DCBE712B05F3E00042A5E /* Rtt_LuaLibSystem.cpp in Sources */,
+				B921D706DFB29892E7827711 /* Rtt_LuaLibHarfBuzz.c in Sources */,
+				3D446BCD8A44DAFB2F6135AF /* harfbuzz.cc in Sources */,
 				000DCBE912B05F3E00042A5E /* Rtt_LuaProxy.cpp in Sources */,
 				000DCBEB12B05F3E00042A5E /* Rtt_LuaProxyVTable.cpp in Sources */,
 				000DCBED12B05F3E00042A5E /* Rtt_LuaResource.cpp in Sources */,
