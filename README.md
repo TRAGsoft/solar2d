@@ -58,9 +58,19 @@ HarfBuzz infers omitted properties from the run and its default language.
 
 The result is an array in drawing order. Each entry contains the font's glyph
 ID and the zero-based UTF-8 byte offset of its source cluster. Multiple glyphs
-can share an offset. Applications using bitmap fonts supply their own artwork
-and placement metrics. The data passed to `newFont` must preserve the glyph
-IDs of that artwork.
+can share an offset. To include positions, supply the size of one em in your
+drawing units, for example `font:shape(text, "Deva", "ltr", "hi", 12)`.
+Entries then contain `{glyphID, cluster, xAdvance, yAdvance, xOffset, yOffset}`.
+Positive Y points up. Apply the offsets to the current pen and add the advances
+to move to the next glyph. Bitmap renderers also apply the bitmap's bearings.
+The data passed to `newFont` must preserve the glyph IDs of the artwork.
+
+Four read-only queries are also available on the font:
+
+- `font:getUnitsPerEm()` returns the number of font design units in one em.
+- `font:getNominalGlyph(codepoint)` maps one Unicode scalar to its unshaped glyph ID, or returns `nil` for a missing character.
+- `font:getGlyphExtents(glyphID)` returns the X bearing, Y bearing, signed width and signed height in design units, or `nil` when unavailable. A layout-only font can omit the outlines needed for these bounds.
+- `font:getHorizontalExtents()` returns the ascender, descender and line gap in design units, or `nil` when unavailable.
 
 ## Source Code and licensing
 Solar2D is licensed under [MIT](LICENSE) open source license.
