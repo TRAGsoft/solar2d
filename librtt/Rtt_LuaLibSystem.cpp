@@ -35,6 +35,11 @@
 #include <string.h>
 #include <vector>
 
+#if defined( Rtt_TVOS_ENV )
+#include <limits.h>
+#include <zlib.h>
+#endif
+
 #include "Rtt_Lua.h"
 #include "CoronaLibrary.h"
 #include "CoronaLua.h"
@@ -1658,6 +1663,76 @@ LuaLibSystem::GetFilename( lua_State *L, int& index, MPlatform::Directory& baseD
     return result;
 }
 
+#if defined( Rtt_TVOS_ENV )
+static int zlibCompress( lua_State *L )
+{
+	size_t inputSize = 0;
+	const Bytef *input = reinterpret_cast<const Bytef *>( luaL_checklstring( L, 1, &inputSize ) );
+	uLongf outputSize = compressBound( inputSize );
+	Bytef *output = static_cast<Bytef *>( lua_newuserdata( L, outputSize ) );
+	int status = compress2( output, &outputSize, input, inputSize, Z_DEFAULT_COMPRESSION );
+	if ( status != Z_OK )
+	{
+		return luaL_error( L, "zlib compression failed: %s", zError( status ) );
+	}
+	lua_pushlstring( L, reinterpret_cast<const char *>( output ), outputSize );
+	return 1;
+}
+
+static int pushInflatedString( lua_State *L )
+{
+	z_stream *stream = static_cast<z_stream *>( lua_touserdata( L, 1 ) );
+	size_t remaining = 0;
+	const char *input = lua_tolstring( L, 2, &remaining );
+	luaL_Buffer output;
+	luaL_buffinit( L, &output );
+	int status;
+	do
+	{
+		if ( stream->avail_in == 0 && remaining > 0 )
+		{
+			const uInt chunk = remaining > UINT_MAX ? UINT_MAX : static_cast<uInt>( remaining );
+			stream->next_in = reinterpret_cast<Bytef *>( const_cast<char *>( input ) );
+			stream->avail_in = chunk;
+			input += chunk;
+			remaining -= chunk;
+		}
+		stream->next_out = reinterpret_cast<Bytef *>( luaL_prepbuffer( &output ) );
+		stream->avail_out = LUAL_BUFFERSIZE;
+		status = inflate( stream, Z_NO_FLUSH );
+		luaL_addsize( &output, LUAL_BUFFERSIZE - stream->avail_out );
+	} while ( status == Z_OK );
+
+	if ( status == Z_STREAM_END && stream->avail_in == 0 && remaining == 0 )
+	{
+		luaL_pushresult( &output );
+	}
+	else
+	{
+		lua_pushnil( L );
+	}
+	return 1;
+}
+
+static int zlibDecompress( lua_State *L )
+{
+	luaL_checktype( L, 1, LUA_TSTRING );
+	z_stream stream = {};
+	lua_pushcfunction( L, pushInflatedString );
+	lua_pushlightuserdata( L, &stream );
+	lua_pushvalue( L, 1 );
+	int status = inflateInit( &stream );
+	if ( status != Z_OK )
+	{
+		return luaL_error( L, "zlib initialization failed: %s", zError( status ) );
+	}
+	// Release zlib's allocations even if Lua runs out of memory building the result.
+	status = lua_pcall( L, 2, 1, 0 );
+	inflateEnd( &stream );
+	return status == 0 ? 1 : lua_error( L );
+}
+#endif
+
 static int xor_crypt(lua_State* L)
 {
 	size_t srcsize = 0;
@@ -1713,6 +1788,10 @@ LuaLibSystem::Initialize( lua_State *L )
 		{ "b64", mime_global_b64 },
 		{ "unb64", mime_global_unb64 },
 		{ "xor_crypt", xor_crypt },
+#if defined( Rtt_TVOS_ENV )
+		{ "zlibCompress", zlibCompress },
+		{ "zlibDecompress", zlibDecompress },
+#endif
 
         // TODO: Move this into a Lua "device" library
         { "getInputDevices", getInputDevices },
