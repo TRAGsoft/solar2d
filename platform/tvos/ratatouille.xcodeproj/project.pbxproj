@@ -5429,6 +5429,7 @@
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				OTHER_LDFLAGS = (
+					"-lz",
 					"-force_load",
 					"$(BUILT_PRODUCTS_DIR)/libnetwork.a",
 					"-force_load",
@@ -5460,6 +5461,7 @@
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				OTHER_LDFLAGS = (
+					"-lz",
 					"-force_load",
 					"$(BUILT_PRODUCTS_DIR)/libnetwork.a",
 					"-force_load",
@@ -5544,6 +5546,7 @@
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				OTHER_LDFLAGS = (
+					"-lz",
 					"-force_load",
 					"$(BUILT_PRODUCTS_DIR)/libnetwork.a",
 					"-force_load",
@@ -5579,6 +5582,7 @@
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				OTHER_LDFLAGS = (
+					"-lz",
 					"-force_load",
 					"$(BUILT_PRODUCTS_DIR)/libnetwork.a",
 					"-force_load",
