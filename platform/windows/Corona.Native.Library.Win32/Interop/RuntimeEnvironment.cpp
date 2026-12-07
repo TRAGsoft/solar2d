@@ -2014,7 +2014,10 @@ void RuntimeEnvironment::UpdateMainWindowUsing(const Rtt::ReadOnlyProjectSetting
 		}
 	}
 
-	fMainWindowPointer->SetWindowMode(*windowModePointer);
+	if (windowModePointer)
+	{
+		fMainWindowPointer->SetWindowMode(*windowModePointer);
+	}
 }
 
 int RuntimeEnvironment::OnLuaLoadPackage(lua_State* luaStatePointer)
