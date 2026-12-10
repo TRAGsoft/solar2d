@@ -1669,10 +1669,13 @@ DisplayLibrary::save( lua_State *L )
 
 	Rtt::Data<const char> pngBytes(display.GetAllocator());
 	platform.SaveBitmap( paint->GetBitmap(), pngBytes );
-	lua_pushlstring(L, pngBytes.GetData(), pngBytes.GetLength());
-
-    Rtt_DELETE( paint );
-
+	Rtt_DELETE( paint );
+	if ( ! pngBytes.GetData() || pngBytes.GetLength() == 0 )
+	{
+		CoronaLuaWarning( L, "display.save() could not encode the captured bitmap" );
+		return 0;
+	}
+	lua_pushlstring( L, pngBytes.GetData(), pngBytes.GetLength() );
 	return 1;
 }
 

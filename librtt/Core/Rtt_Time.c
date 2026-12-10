@@ -70,7 +70,7 @@
 		return result;
 	}
 
-#elif defined( Rtt_ANDROID_ENV )
+#elif defined( Rtt_ANDROID_ENV ) || defined( Rtt_NXS_ENV )
 
 	#include <time.h>
 
