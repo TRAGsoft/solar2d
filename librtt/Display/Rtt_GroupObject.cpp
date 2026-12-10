@@ -15,7 +15,12 @@
 #include "Display/Rtt_Display.h"
 #include "Display/Rtt_Scene.h"
 #include "Display/Rtt_StageObject.h"
+#include "Display/Rtt_Shader.h"
+#include "Display/Rtt_ShaderFactory.h"
+#include "Renderer/Rtt_FrameBufferObject.h"
 #include "Renderer/Rtt_Renderer.h"
+#include "Display/Rtt_TextureFactory.h"
+#include "Display/Rtt_TextureResource.h"
 #include "Rtt_LuaProxyVTable.h"
 
 #include "Rtt_Profiling.h"
@@ -91,6 +96,7 @@ GroupObject::ReleaseChildrenLuaReferences( lua_State *L )
 GroupObject::GroupObject( Rtt_Allocator* pAllocator, StageObject* canvas )
 :    Super(),
     fStage( canvas ),
+    fCompositeLayer( NULL ),
     fSelfBoundsXMin( Rtt_REAL_0 ),
     fSelfBoundsYMin( Rtt_REAL_0 ),
     fSelfBoundsXMax( Rtt_REAL_0 ),
@@ -105,6 +111,7 @@ GroupObject::GroupObject( Rtt_Allocator* pAllocator, StageObject* canvas )
 GroupObject::GroupObject( Rtt_Allocator* pAllocator, StageObject* canvas, Real width, Real height )
 :    Super(),
     fStage( canvas ),
+    fCompositeLayer( NULL ),
     fSelfBoundsXMin( -Rtt_RealDiv2( width > Rtt_REAL_0 ? width : Rtt_REAL_0 ) ),
     fSelfBoundsYMin( -Rtt_RealDiv2( height > Rtt_REAL_0 ? height : Rtt_REAL_0 ) ),
     fSelfBoundsXMax( Rtt_RealDiv2( width > Rtt_REAL_0 ? width : Rtt_REAL_0 ) ),
@@ -114,6 +121,53 @@ GroupObject::GroupObject( Rtt_Allocator* pAllocator, StageObject* canvas, Real w
     fChildren( pAllocator )
 {
     SetObjectDesc( "GroupObject" ); // for introspection
+}
+
+// The group keeps its normal display list. This storage is used only for compositing.
+struct GroupObject::CompositeLayer
+{
+	explicit CompositeLayer( GroupObject& owner )
+	:	fOwner( owner ),
+		fTarget( NULL ),
+		fQuad( NULL )
+	{
+	}
+
+	~CompositeLayer()
+	{
+		fOwner.QueueRelease( fTarget );
+		fOwner.QueueRelease( fQuad );
+	}
+
+	void Draw( Renderer& renderer, U8 alpha );
+
+	GroupObject& fOwner;
+	SharedPtr< TextureResource > fTexture;
+	FrameBufferObject* fTarget;
+	Geometry* fQuad;
+};
+
+GroupObject::~GroupObject()
+{
+	Rtt_DELETE( fCompositeLayer );
+}
+
+void
+GroupObject::SetApplyAlphaAfterCompositing( bool value )
+{
+	if ( value != ShouldApplyAlphaAfterCompositing() )
+	{
+		if ( value )
+		{
+			fCompositeLayer = Rtt_NEW( Allocator(), CompositeLayer( *this ) );
+		}
+		else
+		{
+			Rtt_DELETE( fCompositeLayer );
+			fCompositeLayer = NULL;
+		}
+		Invalidate( kColorFlag );
+	}
 }
 
 GroupObject*
@@ -174,7 +228,7 @@ GroupObject::UpdateTransform( const Matrix& parentToDstSpace )
 
         const Matrix& xform = GetSrcToDstMatrix();
 
-        U8 alphaCumulativeFromAncestors = AlphaCumulative();
+        U8 alphaCumulativeFromAncestors = ShouldApplyAlphaAfterCompositing() ? 0xFF : AlphaCumulative();
 
 		SUMMED_TIMING( ed, "Group: Visit Children" );
 
@@ -231,6 +285,11 @@ GroupObject::Prepare( const Display& display )
 
         // Propagate certain flags to children
         DirtyFlags flags = kGroupPropagationMask & GetDirtyFlags();
+		if ( ShouldApplyAlphaAfterCompositing() )
+		{
+			// Children already received their own cumulative alpha in UpdateTransform().
+			flags &= ~kColorFlag;
+		}
 
         for ( S32 i = 0, iMax = fChildren.Length(); i < iMax; i++ )
         {
@@ -268,9 +327,6 @@ GroupObject::Draw( Renderer& renderer ) const
 
 		SUMMED_TIMING( gd, "Group: Draw" );
 
-        // TODO: This needs to be done in the Build stage...
-///        U8 oldAlpha = renderer.SetAlpha( Alpha(), true );
-
         const BitmapMask *mask = GetMask();
 
         if ( mask )
@@ -280,23 +336,124 @@ GroupObject::Draw( Renderer& renderer ) const
             renderer.PushMask( texture, uniform );
         }
 
-        for ( S32 i = 0, iMax = fChildren.Length(); i < iMax; i++ )
-        {
-            const DisplayObject *child = fChildren[i];
-
-			if ( ! child->IsOffScreen() )
-			{
-				child->Draw( renderer );
-			}
+		// The stage and a snapshot's root group have no parent to propagate alpha.
+		U8 alpha = 0xFF;
+		if ( ShouldApplyAlphaAfterCompositing() )
+		{
+			alpha = GetParent() ? AlphaCumulative() : Alpha();
+		}
+		if ( alpha == 0xFF )
+		{
+			DrawChildren( renderer );
+		}
+		else if ( alpha > 0 )
+		{
+			fCompositeLayer->Draw( renderer, alpha );
 		}
 
         if ( mask )
         {
             renderer.PopMask();
         }
-
-///        renderer.SetAlpha( oldAlpha, false );
     }
+}
+
+void
+GroupObject::DrawChildren( Renderer& renderer ) const
+{
+	for ( S32 i = 0; i < NumChildren(); ++i )
+	{
+		const DisplayObject& child = ChildAt( i );
+		if ( ! child.IsOffScreen() )
+		{
+			child.Draw( renderer );
+		}
+	}
+}
+
+// Layout bounds of a sized group may exclude visible children. A vertex shader
+// can also move pixels beyond the bounds the display list knows about.
+bool
+GroupObject::AccumulateDrawBounds( Rect& bounds ) const
+{
+	for ( S32 i = 0; i < NumChildren(); ++i )
+	{
+		const DisplayObject& child = ChildAt( i );
+		if ( ! child.IsOffScreen() && child.ShouldDraw() )
+		{
+			const GroupObject* group = child.AsGroupObject();
+			if ( group )
+			{
+				if ( ! group->AccumulateDrawBounds( bounds ) )
+				{
+					return false;
+				}
+			}
+			else if ( child.MayDrawOutsideBounds() )
+			{
+				return false;
+			}
+			else
+			{
+				bounds.Union( child.StageBounds() );
+			}
+		}
+	}
+	return true;
+}
+
+void
+GroupObject::CompositeLayer::Draw( Renderer& renderer, U8 alpha )
+{
+	Rect bounds;
+	const bool hasKnownBounds = fOwner.AccumulateDrawBounds( bounds );
+	S32 width, height;
+	if ( ! renderer.ComputeOffscreenBounds( bounds, hasKnownBounds, width, height ) )
+	{
+		return;
+	}
+
+	Display& display = fOwner.GetStage()->GetDisplay();
+	if ( ! fTarget || fTexture->GetWidth() != (U32)width || fTexture->GetHeight() != (U32)height )
+	{
+		fOwner.QueueRelease( fTarget );
+		fTexture = display.GetTextureFactory().Create( width, height, Texture::kRGBA,
+			Texture::kNearest, Texture::kClampToEdge, false );
+		fTarget = Rtt_NEW( fOwner.Allocator(), FrameBufferObject( fOwner.Allocator(), &fTexture->GetTexture() ) );
+	}
+
+	{
+		const Color transparent = ColorZero();
+		Renderer::OffscreenPass pass( renderer, fTarget, bounds, &transparent );
+		fOwner.DrawChildren( renderer );
+	}
+
+	if ( ! fQuad )
+	{
+		fQuad = Rtt_NEW( fOwner.Allocator(), Geometry( fOwner.Allocator(), Geometry::kTriangleStrip, 4, 0, false ) );
+	}
+	Quad corners;
+	bounds.GetQuad( corners );
+	Geometry::Vertex vertex;
+	vertex.Zero();
+	vertex.q = 1.f;
+	vertex.rs = vertex.gs = vertex.bs = vertex.as = alpha;
+	fQuad->SetVerticesUsed( 0 );
+	for ( int i = 0; i < 4; ++i )
+	{
+		vertex.x = corners[i].x;
+		vertex.y = corners[i].y;
+		vertex.u = (vertex.x == bounds.xMax) ? 1.f : 0.f;
+		vertex.v = (vertex.y == bounds.yMax) ? 1.f : 0.f;
+		fQuad->Append( vertex );
+	}
+
+	RenderData data;
+	data.fGeometry = fQuad;
+	data.fFillTexture0 = &fTexture->GetTexture();
+	Shader& shader = display.GetShaderFactory().GetDefault();
+	shader.Prepare( data, width, height, ShaderResource::kDefault );
+	shader.Draw( renderer, data );
 }
 
 void

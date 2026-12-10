@@ -24,7 +24,6 @@
 #include "Display/Rtt_TextureResource.h"
 
 #include "Renderer/Rtt_FrameBufferObject.h"
-#include "Renderer/Rtt_Matrix_Renderer.h"
 #include "Renderer/Rtt_Renderer.h"
 #include "Renderer/Rtt_Texture.h"
 #include "Rtt_LuaProxyVTable.h"
@@ -319,59 +318,8 @@ SnapshotObject::RenderToFBO(
 	const DisplayObject& object,
 	const Color *clearColor )
 {
-	// Save current state so we can restore it later
-	FrameBufferObject *fbo = renderer.GetFrameBufferObject();
-
-	Rtt::Real viewMatrix[16];
-	Rtt::Real projMatrix[16];
-	renderer.GetFrustum( viewMatrix, projMatrix );
-
-	S32 x, y, width, height;
-	renderer.GetViewport( x, y, width, height );
-
-	// Render all children to the offscreen texture
-	Rtt::Real offscreenViewMatrix[16];
-	Rtt::CreateViewMatrix( 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, offscreenViewMatrix );
-
-	Rtt::Real offscreenProjMatrix[16];
-	Rtt::CreateOrthoMatrix( bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax, 0.0f, 1.0f, offscreenProjMatrix );
-
-	// The orthographic projection is set up so that the snapshot bounds
-	// are centered about the group's origin (0,0)
-	// TODO: Should we remove fContentBounds???
-
-	renderer.SetFrameBufferObject( dstFBO );
-	renderer.PushMaskCount();
-
-	Real texW = Rtt_IntToReal( dstFBO->GetTexture()->GetWidth() );
-	Real texH = Rtt_IntToReal( dstFBO->GetTexture()->GetHeight() );
-	renderer.SetFrustum( offscreenViewMatrix, offscreenProjMatrix );
-	renderer.SetViewport( 0, 0, texW, texH );
-	if ( clearColor )
-	{
-			/* TODO
-				Renderer::ExtraClearOptions extra;
-				
-				extra.clearDepth = fHasDepth;
-				extra.clearStencil = fHasStencil;
-				extra.depthClearValue = fDepthClearValue;
-				extra.stencilClearValue = fStencilClearValue;
-			  */
-		ColorUnion color;
-		color.pixel = * clearColor;
-		const Real inv255 = 1.f / 255.f;
-		renderer.Clear( color.rgba.r * inv255, color.rgba.g * inv255, color.rgba.b * inv255, color.rgba.a * inv255/*, &extra */ );
-	}
-
-    renderer.BeginDrawing();
+	Renderer::OffscreenPass pass( renderer, dstFBO, bounds, clearColor );
 	object.Draw( renderer );
-
-	renderer.PopMaskCount();
-
-	// Restore state so further rendering is unaffected
-	renderer.SetViewport( x, y, width, height );
-	renderer.SetFrustum( viewMatrix, projMatrix );
-	renderer.SetFrameBufferObject( fbo );
 }
 
 void

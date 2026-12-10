@@ -157,11 +157,12 @@ Renderer::Renderer( Rtt_Allocator* allocator )
     fGeometryWriters( allocator ),
     fCurrentGeometryWriterList( NULL ),
     fCanAddGeometryWriters( false ),
-	fMaskCountIndex( 0 ),
-	fMaskCount( allocator ),
+	fMaskScopeIndex( 0 ),
+	fMaskScopes( allocator ),
 	fCurrentProgramMaskCount( 0 ),
 	fStatisticsEnabled( false ),
 	fScissorEnabled( false ),
+	fHasScissorRect( false ),
 	fFrameBufferObject( NULL ),
     fInsertionLimit( (std::numeric_limits<U32>::max)() ),
     fRenderDataCount( 0 ),
@@ -170,7 +171,7 @@ Renderer::Renderer( Rtt_Allocator* allocator )
 	fTimeDependencyCount( 0 )
 {
     // Always have at least 1 mask count.
-    fMaskCount.Append( 0 );
+    fMaskScopes.Append( MaskScope() );
 }
 
 Renderer::~Renderer()
@@ -223,8 +224,8 @@ Renderer::BeginFrame( Real totalTime, Real deltaTime, const TimeTransform *defTi
     fCurrentInstancingVertex = NULL;
     fCurrentInstancingGeometry = NULL;
     
-    fMaskCountIndex = 0;
-    fMaskCount[0] = 0;
+    fMaskScopeIndex = 0;
+    MaskCount() = 0;
     fInsertionCount = 0;
     
     SetGeometryWriters( NULL, 0 );
@@ -341,6 +342,11 @@ Renderer::SetViewport( S32 x, S32 y, S32 width, S32 height )
 void
 Renderer::GetScissor( S32& x, S32& y, S32& width, S32& height ) const
 {
+    if ( ! fHasScissorRect )
+    {
+        x = y = width = height = 0;
+        return;
+    }
     x = fScissor[0];
     y = fScissor[1];
     width = fScissor[2];
@@ -350,6 +356,7 @@ Renderer::GetScissor( S32& x, S32& y, S32& width, S32& height ) const
 void
 Renderer::SetScissor( S32 x, S32 y, S32 width, S32 height )
 {
+    fHasScissorRect = true;
     fScissor[0] = x;
     fScissor[1] = y;
     fScissor[2] = width;
@@ -390,6 +397,10 @@ Renderer::SetScissorEnabled( bool enabled )
 {
     fScissorEnabled = enabled;
     CheckAndInsertDrawCommand();
+    if ( enabled && ! fHasScissorRect )
+    {
+        fBackCommandBuffer->SetScissorRegion( fViewport[0], fViewport[1], fViewport[2], fViewport[3] );
+    }
     fBackCommandBuffer->SetScissorEnabled( enabled );
     
     DEBUG_PRINT( "Enabled scissor testing\n" );
@@ -450,11 +461,103 @@ Renderer::Clear( Real r, Real g, Real b, Real a, const ExtraClearOptions * extra
     DEBUG_PRINT( "Clear: r=%f, g=%f, b=%f, a=%f\n", r, g, b, a );
 }
 
+// Scene, capture and offscreen passes use axis-aligned orthographic projections.
+static S32
+FitLayerAxis( Real& low, Real& high, bool hasKnownBounds, Real projectionScale, Real translation, S32 viewportSize )
+{
+	if ( viewportSize <= 0 || projectionScale == 0 )
+	{
+		return 0;
+	}
+	const Real scale = fabsf( projectionScale ) * viewportSize * 0.5f;
+	const Real origin = -translation / projectionScale - viewportSize * 0.5f / scale;
+	const Real first = hasKnownBounds ? Max( 0.f, floorf( ( low - origin ) * scale ) ) : 0.f;
+	const Real last = hasKnownBounds ? Min( (Real)viewportSize, ceilf( ( high - origin ) * scale ) ) : (Real)viewportSize;
+	if ( last <= first )
+	{
+		return 0;
+	}
+	low = origin + first / scale;
+	high = origin + last / scale;
+	return (S32)( last - first );
+}
+
+bool
+Renderer::ComputeOffscreenBounds( Rect& bounds, bool hasKnownBounds, S32& width, S32& height ) const
+{
+	if ( hasKnownBounds && bounds.IsEmpty() )
+	{
+		return false;
+	}
+	const S32 maxSize = fBackCommandBuffer->GetCachedParam( CommandBuffer::kMaxTextureSize );
+	width = Min( maxSize, FitLayerAxis( bounds.xMin, bounds.xMax, hasKnownBounds, fProjMatrix[0], fProjMatrix[12], fViewport[2] ) );
+	height = Min( maxSize, FitLayerAxis( bounds.yMin, bounds.yMax, hasKnownBounds, fProjMatrix[5], fProjMatrix[13], fViewport[3] ) );
+	return width > 0 && height > 0;
+}
+
+Renderer::OffscreenPass::OffscreenPass( Renderer& renderer, FrameBufferObject* target, const Rect& bounds, const Color* clearColor )
+:	fRenderer( renderer ),
+	fParentTarget( renderer.GetFrameBufferObject() ),
+	fScissorEnabled( renderer.GetScissorEnabled() ),
+	fHasScissorRect( renderer.fHasScissorRect )
+{
+	renderer.GetFrustum( fView, fProjection );
+	renderer.GetViewport( fViewport[0], fViewport[1], fViewport[2], fViewport[3] );
+	renderer.GetScissor( fScissor[0], fScissor[1], fScissor[2], fScissor[3] );
+	renderer.fHasScissorRect = false;
+	if ( fScissorEnabled )
+	{
+		renderer.SetScissorEnabled( false );
+	}
+
+	Real view[16], projection[16];
+	CreateViewMatrix( 0.f, 0.f, .5f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, view );
+	CreateOrthoMatrix( bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax, 0.f, 1.f, projection );
+	renderer.SetFrameBufferObject( target );
+	renderer.PushMaskScope();
+	renderer.SetFrustum( view, projection );
+	renderer.SetViewport( 0, 0, target->GetTexture()->GetWidth(), target->GetTexture()->GetHeight() );
+	if ( clearColor )
+	{
+		ColorUnion color;
+		color.pixel = *clearColor;
+		const Real unit = 1.f / 255.f;
+		renderer.Clear( color.rgba.r * unit, color.rgba.g * unit, color.rgba.b * unit, color.rgba.a * unit );
+	}
+	renderer.BeginDrawing();
+}
+
+Renderer::OffscreenPass::~OffscreenPass()
+{
+	fRenderer.SetFrameBufferObject( fParentTarget );
+	fRenderer.SetViewport( fViewport[0], fViewport[1], fViewport[2], fViewport[3] );
+	fRenderer.SetFrustum( fView, fProjection );
+	fRenderer.PopMaskScope();
+	if ( fHasScissorRect )
+	{
+		fRenderer.SetScissor( fScissor[0], fScissor[1], fScissor[2], fScissor[3] );
+	}
+	else
+	{
+		fRenderer.fHasScissorRect = false;
+	}
+	if ( fScissorEnabled || fRenderer.GetScissorEnabled() )
+	{
+		fRenderer.SetScissorEnabled( fScissorEnabled );
+	}
+}
+
 void
 Renderer::PushMask( Texture* maskTexture, Uniform* maskMatrix )
 {
     CheckAndInsertDrawCommand();
     
+	MaskScope& scope = fMaskScopes[fMaskScopeIndex];
+	if ( scope.count < MaskScope::kCapacity )
+	{
+		scope.textures[scope.count] = maskTexture;
+		scope.matrices[scope.count] = maskMatrix;
+	}
     ++MaskCount();
     BindTexture( maskTexture, Texture::kMask0 + MaskCount() - 1 );
     BindUniform( maskMatrix, Uniform::kMaskMatrix0 + MaskCount() - 1 );
@@ -481,28 +584,39 @@ Renderer::PopMask()
 }
 
 void
-Renderer::PushMaskCount()
+Renderer::PushMaskScope()
 {
-    ++fMaskCountIndex;
+	fPrevious.fMaskTexture = NULL;
+	fPrevious.fMaskUniform = NULL;
+    ++fMaskScopeIndex;
     
     // Always reset to 0
-    if ( fMaskCountIndex < fMaskCount.Length() )
+    if ( fMaskScopeIndex < fMaskScopes.Length() )
     {
         MaskCount() = 0;
     }
     else
     {
         // Grow if necessary
-        fMaskCount.Append( 0 );
+        fMaskScopes.Append( MaskScope() );
     }
 }
 
 void
-Renderer::PopMaskCount()
+Renderer::PopMaskScope()
 {
-    Rtt_ASSERT( fMaskCountIndex > 0 );
+    Rtt_ASSERT( fMaskScopeIndex > 0 );
 
-    --fMaskCountIndex;
+    CheckAndInsertDrawCommand();
+    --fMaskScopeIndex;
+	const MaskScope& scope = fMaskScopes[fMaskScopeIndex];
+	for ( U32 i = 0; i < scope.count && i < MaskScope::kCapacity; ++i )
+	{
+		BindTexture( scope.textures[i], Texture::kMask0 + i );
+		BindUniform( scope.matrices[i], Uniform::kMaskMatrix0 + i );
+	}
+	fPrevious.fMaskTexture = NULL;
+	fPrevious.fMaskUniform = NULL;
 }
 
 void

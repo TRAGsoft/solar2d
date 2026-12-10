@@ -21,6 +21,7 @@
 #include "Rtt_LuaProxyVTable.h"
 
 #include "Renderer/Rtt_Renderer.h"
+#include "Renderer/Rtt_Program.h"
 
 #include "Display/Rtt_BitmapMask.h"
 #include "Display/Rtt_GroupObject.h"
@@ -125,6 +126,8 @@ ShapeObject::Prepare( const Display& display )
 				ShaderResource::ProgramMod mod = GetProgramMod();
 				shader->Prepare( fFillData, w, h, mod );
 				fFillShader = shader;
+				const ShaderResource* resource = fFillData.fProgram->GetShaderResource();
+				SetProperty( kMayDrawOutsideBounds, resource->MayDrawOutsideBounds() );
 
 //				shader->Log("", false);
 //				const Shader *shader = factory.FindOrLoad( fill->GetShaderName() );

@@ -12,6 +12,7 @@
 
 #include "Renderer/Rtt_Geometry_Renderer.h"
 #include "Renderer/Rtt_RenderData.h"
+#include "Renderer/Rtt_Texture.h"
 #include "Renderer/Rtt_CPUResource.h"
 #include "Renderer/Rtt_GPUResource.h"
 #include "Core/Rtt_Assert.h"
@@ -34,13 +35,13 @@ namespace Rtt
 class CommandBuffer;
 class FrameBufferObject;
 class GeometryPool;
-class Texture;
 class Uniform;
 class RenderingStream;
 class BufferBitmap;
 class ShaderData;
 struct CustomGraphicsInfo;
 struct TimeTransform;
+struct Rect;
 
 // ----------------------------------------------------------------------------
 
@@ -53,6 +54,25 @@ class Renderer
         Renderer( Rtt_Allocator* allocator );
 
         virtual ~Renderer();
+
+		// Draw into a texture in content coordinates, then resume the enclosing target.
+		class OffscreenPass
+		{
+			Rtt_CLASS_NO_COPIES( OffscreenPass )
+			public:
+				OffscreenPass( Renderer& renderer, FrameBufferObject* target, const Rect& bounds, const Color* clearColor );
+				~OffscreenPass();
+			private:
+				Renderer& fRenderer;
+				FrameBufferObject* fParentTarget;
+				Real fView[16], fProjection[16];
+				S32 fViewport[4], fScissor[4];
+				bool fScissorEnabled;
+				bool fHasScissorRect;
+		};
+
+        // Fit draw bounds to the active target's pixel grid. Unknown bounds use the full viewport.
+        bool ComputeOffscreenBounds( Rect& bounds, bool hasKnownBounds, S32& width, S32& height ) const;
 
         // Called once at the start of the application. This function may only
         // be called when a valid rendering context is active.
@@ -131,13 +151,11 @@ class Renderer
         // be applied to any RenderData inserted after this call.
         void PopMask();
         
-        // Push a new mask count. Typically called before a render-to-texture
-        // operation, so that the mask count prior to the operation is saved.
-        void PushMaskCount();
+        // Start with an empty mask stack for an offscreen render pass.
+        void PushMaskScope();
 
-        // Restore the previous mask count. Typically called after a render-to-texture
-        // operation, so that the mask count prior to the operation is restored.
-        void PopMaskCount();
+        // Restore the enclosing mask stack and its texture and matrix bindings.
+        void PopMaskScope();
 
         // Generate the minimum set of commands needed to ensure that the given
         // RenderData is properly drawn on the next call to Render().
@@ -303,8 +321,8 @@ class Renderer
     
     protected:
         // Returns count at top of the mask count stack
-        const U32& MaskCount() const { return fMaskCount[fMaskCountIndex]; }
-        U32& MaskCount() { return fMaskCount[fMaskCountIndex]; }
+        const U32& MaskCount() const { return fMaskScopes[fMaskScopeIndex].count; }
+        U32& MaskCount() { return fMaskScopes[fMaskScopeIndex].count; }
 
     public:
         int GetVersionCode( bool addingMask ) const;
@@ -333,8 +351,15 @@ class Renderer
         Uniform* fTexelSize;
         Uniform* fContentScale;
 
-        int fMaskCountIndex;
-        Array< U32 > fMaskCount; // "Stack" of mask counts
+        int fMaskScopeIndex;
+        struct MaskScope
+		{
+			enum { kCapacity = Texture::kNumUnits - Texture::kMask0 };
+			U32 count;
+			Texture* textures[kCapacity];
+			Uniform* matrices[kCapacity];
+		};
+		Array< MaskScope > fMaskScopes;
         U32 fCurrentProgramMaskCount;
 
         bool fStatisticsEnabled;
@@ -346,6 +371,7 @@ class Renderer
         S32 fViewport[4];
         S32 fScissor[4];
         bool fScissorEnabled;
+        bool fHasScissorRect;
         FrameBufferObject* fFrameBufferObject;
 
         RenderData fPrevious;

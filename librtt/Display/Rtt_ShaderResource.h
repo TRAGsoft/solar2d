@@ -93,6 +93,9 @@ class ShaderResource
         bool UsesUniforms() const { return fUsesUniforms; }
         void SetUsesUniforms( bool newValue ) { fUsesUniforms = newValue; }
 
+        bool MayDrawOutsideBounds() const { return fHasExplicitVertexKernel || fShellTransform || fEffectCallbacks; }
+        void SetHasExplicitVertexKernel( bool value ) { fHasExplicitVertexKernel = value; }
+
         bool UsesTime() const { return fUsesTime; }
         void SetUsesTime( bool newValue ) { fUsesTime = newValue; }
     
@@ -161,6 +164,7 @@ class ShaderResource
         TimeTransform *fTimeTransform;
         bool fUsesUniforms;
         bool fUsesTime;
+        bool fHasExplicitVertexKernel;
         
         static bool sAddedUsesTime; // has ANY ShaderResource added the "uses time" flag?
 

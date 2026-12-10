@@ -117,6 +117,7 @@ class DisplayObject : public MLuaProxyable
 			kIsRenderedOffscreen = 0x400,
             kSkipsCull = 0x1000,
             kSkipsHitTest = 0x2000,
+            kMayDrawOutsideBounds = 0x4000,
 
             // NOTE: Current maximum of 16 PropertyMasks!!!
         };
@@ -243,6 +244,7 @@ class DisplayObject : public MLuaProxyable
     public:
         // Returns GetSelfBounds() transformed in dst space
         const Rect& StageBounds() const;
+        bool MayDrawOutsideBounds() const { return IsProperty( kMayDrawOutsideBounds ); }
         bool HitTestStageBounds( Real contentX, Real contentY ) const;
         bool Intersects( const DisplayObject& rhs ) const;
 		virtual bool StageBoundsDependsOnChildren() const;

@@ -206,7 +206,7 @@ Shader::RenderToTexture( Renderer& renderer, Geometry& cache ) const
 			Rtt::CreateOrthoMatrix(bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax, 0.0f, 1.0f, offscreenProjMatrix );
 			
 			renderer.SetFrameBufferObject( fFBO );
-			renderer.PushMaskCount();
+			renderer.PushMaskScope();
 			{
 				renderer.SetFrustum( offscreenViewMatrix, offscreenProjMatrix );
 				renderer.SetViewport( 0, 0, w, h );
@@ -215,7 +215,7 @@ Shader::RenderToTexture( Renderer& renderer, Geometry& cache ) const
 				
 				renderer.Insert( fRenderData, GetData() );
 			}
-			renderer.PopMaskCount();
+			renderer.PopMaskScope();
 		}
 
         // Restore state so further rendering is unaffected

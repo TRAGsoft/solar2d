@@ -37,6 +37,7 @@ class GroupObject : public DisplayObject
 	public:
 		GroupObject( Rtt_Allocator* pAllocator, StageObject* canvas );
 		GroupObject( Rtt_Allocator* pAllocator, StageObject* canvas, Real width, Real height );
+		virtual ~GroupObject();
 
 	public:
 		// Super
@@ -56,6 +57,8 @@ class GroupObject : public DisplayObject
 		virtual bool HitTest( Real contentX, Real contentY );
 		virtual bool CanCull() const;
 		virtual bool StageBoundsDependsOnChildren() const;
+		bool ShouldApplyAlphaAfterCompositing() const { return fCompositeLayer != NULL; }
+		void SetApplyAlphaAfterCompositing( bool value );
 		bool IsSizedGroup() const { return fHasFixedSelfBounds; }
 
 	public:
@@ -90,10 +93,14 @@ class GroupObject : public DisplayObject
 		Rtt_Allocator* Allocator() const { return fChildren.Allocator(); }
 
 	private:
+		struct CompositeLayer;
+		void DrawChildren( Renderer& renderer ) const;
+		bool AccumulateDrawBounds( Rect& bounds ) const;
 		void SetFixedSelfBounds( const Rect& rect );
 
 	private:
 		StageObject* fStage;
+		CompositeLayer* fCompositeLayer;
 		Real fSelfBoundsXMin;
 		Real fSelfBoundsYMin;
 		Real fSelfBoundsXMax;

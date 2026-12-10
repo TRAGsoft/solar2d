@@ -1837,9 +1837,10 @@ LuaGroupObjectProxyVTable::PushMethod( lua_State *L, const GroupObject& o, const
         "numChildren",        // 4
         "anchorChildren",    // 5
         "isSizedGroup",        // 6
+        "applyAlphaAfterCompositing",     // 7
     };
     static const int numKeys = sizeof( keys ) / sizeof( const char * );
-    static StringHash sHash( *LuaContext::GetAllocator( L ), keys, numKeys, 7, 3, 1, __FILE__, __LINE__ );
+    static StringHash sHash( *LuaContext::GetAllocator( L ), keys, numKeys, 8, 1, 1, __FILE__, __LINE__ );
     StringHash *hash = &sHash;
 
     int index = hash->Lookup( key );
@@ -1887,6 +1888,10 @@ LuaGroupObjectProxyVTable::PushMethod( lua_State *L, const GroupObject& o, const
             lua_pushboolean( L, o.IsSizedGroup() );
             result = 1;
         }
+        break;
+
+    case 7:
+        lua_pushboolean( L, o.ShouldApplyAlphaAfterCompositing() );
         break;
 
     default:
@@ -1951,6 +1956,10 @@ LuaGroupObjectProxyVTable::SetValueForKey( lua_State *L, MLuaProxyable& object, 
     {
         GroupObject& o = static_cast< GroupObject& >( object );
         o.SetAnchorChildren( !! lua_toboolean( L, valueIndex ) );
+    }
+    else if ( 0 == strcmp( key, "applyAlphaAfterCompositing" ) )
+    {
+        static_cast< GroupObject& >( object ).SetApplyAlphaAfterCompositing( !! lua_toboolean( L, valueIndex ) );
     }
     else
     {

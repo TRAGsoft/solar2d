@@ -570,7 +570,7 @@ Display::Capture( DisplayObject *object,
     Real texH = Rtt_IntToReal( fbo->GetTexture()->GetHeight() );
 
     fRenderer->SetFrameBufferObject( fbo );
-    fRenderer->PushMaskCount();
+    fRenderer->PushMaskScope();
     fRenderer->SetViewport( 0, 0, texW, texH );
 
     Renderer::ExtraClearOptions extra;
@@ -636,7 +636,7 @@ Display::Capture( DisplayObject *object,
 		scene.Render( *fRenderer, *fScreenSurface, scene.CurrentStage() );
 	}
 
-    fRenderer->PopMaskCount();
+    fRenderer->PopMaskScope();
 
     ////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////

@@ -229,7 +229,8 @@ ShaderResource::ShaderResource( Program *program, ShaderTypes::Category category
     fShellTransform( NULL ),
 	fTimeTransform( NULL ),
 	fUsesUniforms( false ),
-	fUsesTime( false )
+	fUsesTime( false ),
+	fHasExplicitVertexKernel( false )
 {
 	Init(program);
 }
@@ -247,7 +248,8 @@ ShaderResource::ShaderResource( Program *program, ShaderTypes::Category category
     fShellTransform( NULL ),
 	fTimeTransform( NULL ),
 	fUsesUniforms( false ),
-	fUsesTime( false )
+	fUsesTime( false ),
+	fHasExplicitVertexKernel( false )
 {
 	Init(program);
 }

@@ -275,6 +275,7 @@ ShaderFactory::NewShaderResource(
 	// Caller should check for existence
 	Rtt_ASSERT( NULL == FindPrototype( category, name, localStubsIndex ) );
 
+    const bool hasExplicitVertexKernel = ( NULL != kernelVert );
     if ( ! kernelVert )
     {
         // Fallback to default
@@ -296,6 +297,7 @@ ShaderFactory::NewShaderResource(
 
     SharedPtr< ShaderResource > result( Rtt_NEW( fAllocator, ShaderResource( program, category, name ) ) );
     
+    result->SetHasExplicitVertexKernel( hasExplicitVertexKernel );
     Program *program25D = NewProgram( fDefaultShell->GetVertexShaderSource(), fDefaultShell->GetFragmentShaderSource(), kernelVert, kernelFrag, ShaderResource::k25D );
     result->SetProgramMod( ShaderResource::k25D, program25D );
 

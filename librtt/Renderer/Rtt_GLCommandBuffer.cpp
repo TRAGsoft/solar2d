@@ -392,9 +392,7 @@ GLCommandBuffer::Initialize()
 
     InitializeFBO();
     InitializeCachedParams();
-    //CacheQueryParam(kMaxTextureSize);
-    
-    GetMaxTextureSize();
+    fCachedQuery[kMaxTextureSize] = (S32)GetMaxTextureSize();
 
 }
 void

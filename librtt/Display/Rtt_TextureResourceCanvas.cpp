@@ -183,7 +183,7 @@ void TextureResourceCanvas::Render(Rtt::Renderer &renderer, GroupObject *group, 
 	Rtt::CreateOrthoMatrix(contentBounds.xMin, contentBounds.xMax, contentBounds.yMin, contentBounds.yMax, 0.0f, 1.0f, offscreenProjMatrix );
 	
 	renderer.SetFrameBufferObject( fDstFBO );
-	renderer.PushMaskCount();
+	renderer.PushMaskScope();
 	{
 		renderer.SetFrustum( offscreenViewMatrix, offscreenProjMatrix );
 		renderer.SetViewport( 0, 0, GetTexWidth(), GetTexHeight() );
@@ -206,7 +206,7 @@ void TextureResourceCanvas::Render(Rtt::Renderer &renderer, GroupObject *group, 
 		renderer.BeginDrawing();
 		group->Draw( renderer );
 	}
-	renderer.PopMaskCount();
+	renderer.PopMaskScope();
 	
 	renderer.SetFrameBufferObject( fbo );
 }
