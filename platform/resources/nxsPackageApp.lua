@@ -372,7 +372,7 @@ local function findNssFile(codeFolder)
         return nil
     end
     for file in lfs.dir(codeFolder) do
-        if file:match("%.nss$") then
+        if file:lower():match("%.nss$") then
             return pathJoin(codeFolder, file)
         end
     end
@@ -525,8 +525,22 @@ function nxsPackageApp( args )
     -- Fail fast on an unpublishable template BEFORE the expensive project copy
     -- and .car compile: publishable builds need an .nss in the template's code
     -- folder, and its absence cannot be fixed later in the build.
-    if args.publishable and not findNssFile(codeFolder) then
-        return 'Publishable build requires an .nss file in the template code folder, but template ' .. template .. ' does not ship one. Rebuild the Switch template via build_release_template.bat.'
+    local nssFile = findNssFile(codeFolder)
+    if args.publishable then
+        if not nssFile then
+            return 'Publishable build requires an .nss file in the template code folder, but template ' .. template .. ' does not ship one. Rebuild the Switch template via build_release_template.bat.'
+        end
+        -- AuthoringTool needs the NSS via --nss, but everything in codeFolder
+        -- is also passed to --program. Keep the verification input outside it.
+        local verificationNss = pathJoin(tmpDir, 'main.nss')
+        local moved, reason = os.rename(nssFile, verificationNss)
+        if not moved then
+            return 'Failed to stage the NSS outside the program code folder: ' .. tostring(reason)
+        end
+        if findNssFile(codeFolder) then
+            return 'More than one NSS file in the Switch template code folder: ' .. codeFolder
+        end
+        nssFile = verificationNss
     end
     -- gather files into appFolder (tmp folder); exclude the whole build output
     -- root so a dstDir inside the project can never be re-copied into the app.
@@ -658,8 +672,6 @@ function nxsPackageApp( args )
         return 'MakeMeta failed (rc=' .. tostring(metaRc) .. ')'
     end
 
-    -- Find .nss file in code folder (informational; used only when publishable).
-    local nssFile = findNssFile(codeFolder)
     if nssFile then
         log('Found NSS file: ' .. nssFile)
         local nssInfo = checkNssFile(nssFile)
@@ -681,7 +693,7 @@ function nxsPackageApp( args )
     -- the "old" strategy of stripping only the leading quote and the last
     -- inner quote -- which breaks apart the AuthoringTool arg list.
     cmd = '""' .. nxsRoot .. '\\Tools\\CommandLineTools\\AuthoringTool\\AuthoringTool.exe"'
-    cmd = cmd .. ' -v --utf8'
+    cmd = cmd .. ' -v --utf8 --platform NX'
     cmd = cmd .. ' creatensp'
     cmd = cmd .. ' -o "' .. nspfile .. '"'
     cmd = cmd .. ' --desc "' .. descfile .. '"'
@@ -701,10 +713,7 @@ function nxsPackageApp( args )
     log('Build mode: ' .. (publishable and 'publishable' or 'dev (non-publishable)'))
 
     if publishable then
-        if not nssFile then
-            log('ERROR: publishable build requires --nss but no NSS file was found in code folder')
-            return 'Publishable build requires NSS file in code folder, but none was found'
-        end
+        cmd = cmd .. ' --error-unpublishable'
         cmd = cmd .. ' --nss "' .. nssFile .. '"'
         log('Added --nss: ' .. nssFile)
 
@@ -737,10 +746,12 @@ function nxsPackageApp( args )
     local execSuccess = (osResult == 0) or (osResult == true)
     local authRc = execSuccess and 0 or 1
 
-    -- Validate the produced NSP. AuthoringTool can return non-zero yet leave a
-    -- valid NSP behind, and conversely can return 0 but delete the NSP when it
-    -- flags an unpublishable-error (SDK version mismatch, missing signatures,
-    -- etc.). Trust the file when it exists with PFS0 magic; fail hard otherwise.
+    -- A submission error is fatal even when AuthoringTool leaves an NSP on disk.
+    if publishable and not execSuccess then
+        return 'AuthoringTool creatensp failed for the Switch submission (rc=' .. tostring(osResult) .. ')'
+    end
+
+    -- Also check the output: AuthoringTool can exit successfully without leaving a valid NSP.
     local nspSize = (isFile(nspfile) and (lfs.attributes(nspfile, 'size') or 0)) or 0
     local nspLooksValid = false
     if nspSize > 0 then

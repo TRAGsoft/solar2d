@@ -55,6 +55,10 @@
 
 #include "CoronaLibrary.h"
 
+#ifdef Rtt_LUA_HARFBUZZ
+extern "C" int luaopen_harfbuzz( lua_State *L );
+#endif
+
 // ----------------------------------------------------------------------------
 
 #ifdef Rtt_NXS_ENV
@@ -913,6 +917,9 @@ LuaContext::InitializeRttCore( lua_State* L, Runtime *runtime )
 	CoronaLibraryInitialize( L );
 
 	// Init built-in libs
+#ifdef Rtt_LUA_HARFBUZZ
+	Lua::RegisterModuleLoader( L, "harfbuzz", luaopen_harfbuzz );
+#endif
 	LuaLibSystem::Initialize( L );
 	LuaLibDisplay::Initialize( L, runtime->GetDisplay() );
 #if defined ( Rtt_USE_ALMIXER )

@@ -471,14 +471,26 @@ function CoronaPListSupport.generateEntitlements( settings, platform, provisionP
 	local platformSettings = settings[platform]
 	local includeProvisioning = false
 	local ret = ""
+	local profile
+	if provisionProfile and (platform == "macos" or (platformSettings and platformSettings.iCloud)) then
+		local profileJson = CoronaPListSupport.captureCommandOutput("security cms -D -i '".. provisionProfile:gsub("'", "'\\''") .."' | sed -Ee 's#<(\\/)?dat[ae]>#<\\1string>#g' | plutil  -convert json -o - -- - && echo")
+		profile = json.decode(profileJson)
+	end
+
+	-- Mac App Store distribution profiles authorize neither a device list nor all devices.
+	if platform == "macos" and profile and profile.ProvisionedDevices == nil and profile.ProvisionsAllDevices == nil then
+		for _, profilePlatform in ipairs(profile.Platform or {}) do
+			if profilePlatform == "OSX" then
+				includeProvisioning = true
+				break
+			end
+		end
+	end
+
 	if platformSettings and platformSettings.iCloud then
 		local iCloudEnabled = false
-		local provProfileJson = CoronaPListSupport.captureCommandOutput("security cms -D -i '".. provisionProfile .."' | sed -Ee 's#<(\\/)?dat[ae]>#<\\1string>#g' | plutil  -convert json -o - -- - && echo")
-		if provisionProfile and provProfileJson then
-			local ppEnt = json.decode(provProfileJson)
-			if ppEnt then
-				ppEnt = ppEnt["Entitlements"]
-			end
+		if profile then
+			local ppEnt = profile.Entitlements
 			local appId = nil
 			if ppEnt then
 				appId = ppEnt["application-identifier"] or ppEnt["com.apple.application-identifier"] or "*"

@@ -130,6 +130,8 @@
 		A4551F501BAA182D00FB3BDF /* Rtt_LuaLibOpenAL.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4551EC91BAA182C00FB3BDF /* Rtt_LuaLibOpenAL.cpp */; };
 		A4551F531BAA182D00FB3BDF /* Rtt_LuaLibSQLite.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4551ECF1BAA182C00FB3BDF /* Rtt_LuaLibSQLite.cpp */; };
 		A4551F541BAA182D00FB3BDF /* Rtt_LuaLibSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4551ED11BAA182C00FB3BDF /* Rtt_LuaLibSystem.cpp */; };
+		290256123F82AD75FCD8CB25 /* Rtt_LuaLibHarfBuzz.c in Sources */ = {isa = PBXBuildFile; fileRef = A581534481A7D3CF2BA82183 /* Rtt_LuaLibHarfBuzz.c */; };
+		6F86A721C19F4564AE0F97C4 /* harfbuzz.cc in Sources */ = {isa = PBXBuildFile; fileRef = C722C0E5C3BCF44EA29E5094 /* harfbuzz.cc */; settings = {COMPILER_FLAGS = "-DHB_NO_DRAW -DHB_NO_AAT_SHAPE -fvisibility=hidden"; }; };
 		A4551F551BAA182D00FB3BDF /* Rtt_LuaProxy.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4551ED31BAA182C00FB3BDF /* Rtt_LuaProxy.cpp */; };
 		A4551F561BAA182D00FB3BDF /* Rtt_LuaProxyVTable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4551ED51BAA182C00FB3BDF /* Rtt_LuaProxyVTable.cpp */; };
 		A4551F571BAA182D00FB3BDF /* Rtt_LuaResource.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A4551ED71BAA182C00FB3BDF /* Rtt_LuaResource.cpp */; };
@@ -1682,6 +1684,8 @@
 		A4551ECF1BAA182C00FB3BDF /* Rtt_LuaLibSQLite.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Rtt_LuaLibSQLite.cpp; path = ../../librtt/Rtt_LuaLibSQLite.cpp; sourceTree = "<group>"; };
 		A4551ED01BAA182C00FB3BDF /* Rtt_LuaLibSQLite.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Rtt_LuaLibSQLite.h; path = ../../librtt/Rtt_LuaLibSQLite.h; sourceTree = "<group>"; };
 		A4551ED11BAA182C00FB3BDF /* Rtt_LuaLibSystem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Rtt_LuaLibSystem.cpp; path = ../../librtt/Rtt_LuaLibSystem.cpp; sourceTree = "<group>"; };
+		A581534481A7D3CF2BA82183 /* Rtt_LuaLibHarfBuzz.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = Rtt_LuaLibHarfBuzz.c; path = ../../librtt/Rtt_LuaLibHarfBuzz.c; sourceTree = SOURCE_ROOT; };
+		C722C0E5C3BCF44EA29E5094 /* harfbuzz.cc */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = harfbuzz.cc; path = ../../external/harfbuzz/src/harfbuzz.cc; sourceTree = SOURCE_ROOT; };
 		A4551ED21BAA182C00FB3BDF /* Rtt_LuaLibSystem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Rtt_LuaLibSystem.h; path = ../../librtt/Rtt_LuaLibSystem.h; sourceTree = "<group>"; };
 		A4551ED31BAA182C00FB3BDF /* Rtt_LuaProxy.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = Rtt_LuaProxy.cpp; path = ../../librtt/Rtt_LuaProxy.cpp; sourceTree = "<group>"; };
 		A4551ED41BAA182C00FB3BDF /* Rtt_LuaProxy.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = Rtt_LuaProxy.h; path = ../../librtt/Rtt_LuaProxy.h; sourceTree = "<group>"; };
@@ -2833,6 +2837,8 @@
 				A4551ECF1BAA182C00FB3BDF /* Rtt_LuaLibSQLite.cpp */,
 				A4551ED01BAA182C00FB3BDF /* Rtt_LuaLibSQLite.h */,
 				A4551ED11BAA182C00FB3BDF /* Rtt_LuaLibSystem.cpp */,
+				A581534481A7D3CF2BA82183 /* Rtt_LuaLibHarfBuzz.c */,
+				C722C0E5C3BCF44EA29E5094 /* harfbuzz.cc */,
 				A4551ED21BAA182C00FB3BDF /* Rtt_LuaLibSystem.h */,
 				A4551ED31BAA182C00FB3BDF /* Rtt_LuaProxy.cpp */,
 				A4551ED41BAA182C00FB3BDF /* Rtt_LuaProxy.h */,
@@ -4627,6 +4633,8 @@
 				A4551D321BAA17BE00FB3BDF /* Rtt_Fixed.c in Sources */,
 				A4551E061BAA17CF00FB3BDF /* Rtt_ShaderData.cpp in Sources */,
 				A4551F541BAA182D00FB3BDF /* Rtt_LuaLibSystem.cpp in Sources */,
+				290256123F82AD75FCD8CB25 /* Rtt_LuaLibHarfBuzz.c in Sources */,
+				6F86A721C19F4564AE0F97C4 /* harfbuzz.cc in Sources */,
 				A4551DF91BAA17CF00FB3BDF /* Rtt_LuaLibGraphics.cpp in Sources */,
 				A4551F431BAA182D00FB3BDF /* Rtt_HitTestObject.cpp in Sources */,
 				A4551DF41BAA17CF00FB3BDF /* Rtt_ImageSheetPaint.cpp in Sources */,
@@ -5421,6 +5429,7 @@
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				OTHER_LDFLAGS = (
+					"-lz",
 					"-force_load",
 					"$(BUILT_PRODUCTS_DIR)/libnetwork.a",
 					"-force_load",
@@ -5452,6 +5461,7 @@
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				OTHER_LDFLAGS = (
+					"-lz",
 					"-force_load",
 					"$(BUILT_PRODUCTS_DIR)/libnetwork.a",
 					"-force_load",
@@ -5536,6 +5546,7 @@
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				OTHER_LDFLAGS = (
+					"-lz",
 					"-force_load",
 					"$(BUILT_PRODUCTS_DIR)/libnetwork.a",
 					"-force_load",
@@ -5571,6 +5582,7 @@
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				OTHER_LDFLAGS = (
+					"-lz",
 					"-force_load",
 					"$(BUILT_PRODUCTS_DIR)/libnetwork.a",
 					"-force_load",

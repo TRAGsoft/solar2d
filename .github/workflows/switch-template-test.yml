@@ -1,8 +1,8 @@
 name: Switch Template Test
 
 # Builds ONLY the Nintendo Switch template (nxtemplate) and validates it is
-# publishable-complete: code\main.nss, plugin NROs with matching NRSs, and
-# .nrr\corona_plugins.nrr. The steps mirror the "Windows-Simulator" job's
+# publishable-complete: code\main.nss and plugin NROs with matching NRSs
+# and per-plugin registrations in .nrr. The steps mirror the "Windows-Simulator" job's
 # Switch section in build.yml, so green here means the release build's
 # "Put nxtemplate in place" step will produce a template that Coromon's
 # publishable Switch builds can consume.

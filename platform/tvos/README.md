@@ -6,6 +6,10 @@ Apple TV device or simulator, and press Run. Select `template-angle` to exercise
 
 Do not commit `platform/test/assets2`.
 
+## In-memory zlib compression
+
+On tvOS, `system.zlibCompress(bytes)` returns a standard zlib stream at the default compression level. `system.zlibDecompress(compressedBytes)` restores the original Lua string, including any embedded zero bytes. It returns `nil` for invalid or truncated data, or for trailing bytes after the stream.
+
 ## Building templates for CoronaBuilder
 
 CoronaBuilder packages tvOS apps from archives embedded in

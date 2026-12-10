@@ -328,11 +328,15 @@ local function generateOSXEntitlements(filename, settings, provisionFile)
 	print( "Created entitlements file: " .. filename );
 	runScript("/bin/cat "..filename)
 
-	if not settings and (settings and settings.embedProvisionProfileWithICloudDisabled) then
-		includeProvisioning = true
-	end
-
 	return "", includeProvisioning
+end
+
+local function embedProvisioningProfile(provisionFile, appBundle)
+	local destination = makepath(appBundle, "Contents/embedded.provisionprofile")
+	local status, message = runScript("/bin/cp " .. quoteString(provisionFile) .. " " .. quoteString(destination))
+	if status ~= 0 then
+		return "ERROR: embedding provisioning profile failed: " .. tostring(message)
+	end
 end
 
 -- xcprivacy
@@ -831,7 +835,10 @@ function OSXPostPackage( params )
 
 			-- Copy provisioning profile if we need it
 			if includeProvisioning then
-				runScript( "/bin/cp " .. quoteString(provisionFile) .. " " .. quoteString(makepath(appBundleFileUnquoted, "Contents/embedded.provisionprofile")) )
+				local copyError = embedProvisioningProfile(provisionFile, appBundleFileUnquoted)
+				if copyError then
+					return copyError
+				end
 			end
 
 			if entitlements ~= nil then
@@ -935,7 +942,10 @@ function OSXPackageForAppStore( params )
 
 	-- Copy provisioning profile if we need it
 	if includeProvisioning then
-		runScript( "/bin/cp " .. quoteString(provisionFile) .. " " .. quoteString(makepath(appBundleFile, "Contents/embedded.provisionprofile")) )
+		local copyError = embedProvisioningProfile(provisionFile, appBundleFile)
+		if copyError then
+			return copyError
+		end
 	end
 
 	-- sign all the plugins

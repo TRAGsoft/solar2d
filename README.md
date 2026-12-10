@@ -47,6 +47,31 @@ The easiest and recommended way to get started with Solar2D is to download binar
 ### API documentation and guides
 Exhaustive Solar2D API documentation, as well as getting started and more advanced guides are available on [docs.coronalabs.com](https://docs.coronalabs.com).
 
+### Shaping bitmap text
+
+On macOS, Windows, Android, iOS and tvOS, `require("harfbuzz")` exposes the
+engine's OpenType shaper. Load the bytes of a font once with
+`local font = require("harfbuzz").newFont(fontData)`. For each run of text
+with a single script and direction, call
+`font:shape(text, "Deva", "ltr", "hi")`. The last three arguments are optional.
+HarfBuzz infers omitted properties from the run and its default language.
+
+The result is an array in drawing order. Each entry contains the font's glyph
+ID and the zero-based UTF-8 byte offset of its source cluster. Multiple glyphs
+can share an offset. To include positions, supply the size of one em in your
+drawing units, for example `font:shape(text, "Deva", "ltr", "hi", 12)`.
+Entries then contain `{glyphID, cluster, xAdvance, yAdvance, xOffset, yOffset}`.
+Positive Y points up. Apply the offsets to the current pen and add the advances
+to move to the next glyph. Bitmap renderers also apply the bitmap's bearings.
+The data passed to `newFont` must preserve the glyph IDs of the artwork.
+
+Four read-only queries are also available on the font:
+
+- `font:getUnitsPerEm()` returns the number of font design units in one em.
+- `font:getNominalGlyph(codepoint)` maps one Unicode scalar to its unshaped glyph ID, or returns `nil` for a missing character.
+- `font:getGlyphExtents(glyphID)` returns the X bearing, Y bearing, signed width and signed height in design units, or `nil` when unavailable. A layout-only font can omit the outlines needed for these bounds.
+- `font:getHorizontalExtents()` returns the ascender, descender and line gap in design units, or `nil` when unavailable.
+
 ## Source Code and licensing
 Solar2D is licensed under [MIT](LICENSE) open source license.
 

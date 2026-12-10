@@ -827,8 +827,41 @@ PrintTouches( NSSet *touches, const char *header )
 }
 
 
+#ifdef Rtt_TVOS_ENV
+// UIKit delivers remote buttons to the focused view. Its simulated remote can also appear
+// in GCController.controllers, so controller count cannot identify the event source.
+- (BOOL)canBecomeFocused
+{
+	return YES;
+}
+
+- (NSSet<UIPress *> *)dispatchTVRemotePresses:(NSSet<UIPress *> *)presses withPhase:(Rtt::KeyEvent::Phase)phase
+	API_AVAILABLE(tvos(13.4))
+{
+	NSMutableSet<UIPress *> *remaining = [NSMutableSet setWithSet:presses];
+	GCEventViewController *controller = (GCEventViewController *)self.viewController.parentViewController;
+	BOOL systemHandlesMenu = [controller isKindOfClass:[GCEventViewController class]] && controller.controllerUserInteractionEnabled;
+	for (UIPress *press in presses)
+	{
+		if (!press.key && !(press.type == UIPressTypeMenu && systemHandlesMenu) &&
+			[self dispatchTypeEvent:press.type withPhase:phase])
+		{
+			[remaining removeObject:press];
+		}
+	}
+	return remaining;
+}
+#endif
+
 - (void)pressesBegan:(NSSet<UIPress *> *)presses
            withEvent:(UIPressesEvent *)event{
+#ifdef Rtt_TVOS_ENV
+	if (@available(tvOS 13.4, *))
+	{
+		presses = [self dispatchTVRemotePresses:presses withPhase:Rtt::KeyEvent::kDown];
+		if (!presses.count) { return; }
+	}
+#endif
     [super pressesBegan:presses withEvent:event];
     
     for(UIPress* press : presses) {
@@ -841,7 +874,7 @@ PrintTouches( NSSet *touches, const char *header )
                     Rtt::CharacterEvent e(NULL, characters);
                     [self dispatchEvent: ( & e )];
                 }
-            }else if (press.type && [GCController controllers].count == 0){
+            }else if (!TARGET_OS_TV && press.type && [GCController controllers].count == 0){
                 // If controller is not connected we are using back up (mostly used for simulator controller)
                 [self dispatchTypeEvent:[presses allObjects].firstObject.type withPhase:Rtt::KeyEvent::kDown];
             }
@@ -852,12 +885,19 @@ PrintTouches( NSSet *touches, const char *header )
 }
 - (void)pressesEnded:(NSSet<UIPress *> *)presses
            withEvent:(UIPressesEvent *)event{
+#ifdef Rtt_TVOS_ENV
+	if (@available(tvOS 13.4, *))
+	{
+		presses = [self dispatchTVRemotePresses:presses withPhase:Rtt::KeyEvent::kUp];
+		if (!presses.count) { return; }
+	}
+#endif
     [super pressesEnded:presses withEvent:event];
     for(UIPress* press : presses) {
         if (@available(iOS 13.4, tvOS 13.4, *)) {
             if(press.key){
                 [self dispatchKeyEvent:press.key withPhase:Rtt::KeyEvent::kUp];
-            }else if (press.type && [GCController controllers].count == 0){
+            }else if (!TARGET_OS_TV && press.type && [GCController controllers].count == 0){
                 // If controller is not connected we are using back up (mostly used for simulator controller)
                 [self dispatchTypeEvent:[presses allObjects].firstObject.type withPhase:Rtt::KeyEvent::kUp];
             }
@@ -886,7 +926,7 @@ PrintTouches( NSSet *touches, const char *header )
     [self dispatchEvent: ( & e )];
 }
 
-- (void)dispatchTypeEvent:(UIPressType)pressType withPhase:(Rtt::KeyEvent::Phase)phase
+- (BOOL)dispatchTypeEvent:(UIPressType)pressType withPhase:(Rtt::KeyEvent::Phase)phase
     API_AVAILABLE(ios(13.4), tvos(13.4)) {
     using namespace Rtt;
     NSString *keyName = @"";
@@ -905,6 +945,8 @@ PrintTouches( NSSet *touches, const char *header )
         keyName = [NSString stringWithUTF8String:Rtt::KeyName::kLeft];
     }else if (pressType == UIPressTypeRightArrow){
         keyName = [NSString stringWithUTF8String:Rtt::KeyName::kRight];
+    }else{
+        return NO;
     }
     KeyEvent e(
                NULL,
@@ -916,6 +958,7 @@ PrintTouches( NSSet *touches, const char *header )
                false,
                false );
     [self dispatchEvent: ( & e )];
+    return YES;
 }
 
 - (void)drawView

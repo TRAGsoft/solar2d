@@ -147,6 +147,12 @@
     <ClCompile Include="..\..\..\librtt\Rtt_LuaLibSQLite.cpp">
       <Filter>librtt</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\..\librtt\Rtt_LuaLibHarfBuzz.c">
+      <Filter>librtt</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\external\harfbuzz\src\harfbuzz.cc">
+      <Filter>external</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\..\librtt\Rtt_LuaLibSystem.cpp">
       <Filter>librtt</Filter>
     </ClCompile>

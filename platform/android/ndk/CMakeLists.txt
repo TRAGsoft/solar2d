@@ -162,7 +162,12 @@ ENDFOREACH()
 
 
 
+set_source_files_properties( ${CORONA_ROOT}/external/harfbuzz/src/harfbuzz.cc
+	PROPERTIES COMPILE_DEFINITIONS "HB_NO_DRAW;HB_NO_AAT_SHAPE"
+)
+
 add_library( corona SHARED
+		${CORONA_ROOT}/external/harfbuzz/src/harfbuzz.cc
 		jni/importgl.c
 		jni/JavaToNativeBridge.cpp
 		jni/JavaToNativeShim.cpp
@@ -362,6 +367,7 @@ add_library( corona SHARED
 		${CORONA_ROOT}/librtt/Rtt_LuaLibNative.cpp
 		${CORONA_ROOT}/librtt/Rtt_LuaLibOpenAL.cpp
 		${CORONA_ROOT}/librtt/Rtt_LuaLibSQLite.cpp
+		${CORONA_ROOT}/librtt/Rtt_LuaLibHarfBuzz.c
 		${CORONA_ROOT}/librtt/Rtt_LuaLibSystem.cpp
 		${CORONA_ROOT}/librtt/Rtt_LuaProxy.cpp
 		${CORONA_ROOT}/librtt/Rtt_LuaProxyVTable.cpp

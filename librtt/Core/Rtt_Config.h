@@ -136,6 +136,10 @@
 #endif
 
 
+#if defined( Rtt_APPLE_ENV ) || defined( Rtt_ANDROID_ENV ) || defined( Rtt_WIN_DESKTOP_ENV )
+	#define Rtt_LUA_HARFBUZZ
+#endif
+
 // Windows
 // ----------------------------------------------------------------------------
 
