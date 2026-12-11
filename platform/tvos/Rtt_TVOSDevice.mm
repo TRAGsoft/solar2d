@@ -43,8 +43,11 @@ TVOSDevice::TVOSDevice( Rtt_Allocator &allocator, CoronaView *view )
 :	fAllocator( allocator ),
 	fView( view ),
 	fTracker(),
-	fInputDeviceManager( &allocator )
+	fInputDeviceManager( &allocator ),
+	fNavigationInputDevice( InputDeviceDescriptor( &allocator, InputDeviceType::kDirectionalPad, 1 ) )
 {
+	// UIKit navigation presses have no originating GCController.
+	fNavigationInputDevice.fProductName = [@"tvOS Navigation" retain];
 }
 
 TVOSDevice::~TVOSDevice()
