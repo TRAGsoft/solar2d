@@ -49,6 +49,7 @@ class TVOSDevice : public MPlatformDevice
 		virtual const char* GetPlatformVersion() const;
 		virtual const char* GetArchitectureInfo() const;
 		virtual PlatformInputDeviceManager& GetInputDeviceManager();
+		AppleInputDevice& GetNavigationInputDevice() { return fNavigationInputDevice; }
 	
 	public:
 		virtual void Vibrate() const;
@@ -71,6 +72,7 @@ class TVOSDevice : public MPlatformDevice
 		CoronaView *fView; // Weak ref
 		DeviceNotificationTracker fTracker;
 		AppleInputDeviceManager fInputDeviceManager;
+		AppleInputDevice fNavigationInputDevice;
 };
 
 // ----------------------------------------------------------------------------

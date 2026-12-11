@@ -32,6 +32,9 @@
 #include "Rtt_AppleInputMFiDeviceListener.h"
 #include "Rtt_IPhonePlatformBase.h"
 #include "Rtt_MPlatformDevice.h"
+#ifdef Rtt_TVOS_ENV
+#include "Rtt_TVOSDevice.h"
+#endif
 #include "Rtt_Runtime.h"
 #import <objc/runtime.h>
 
@@ -754,10 +757,8 @@ PrintTouches( NSSet *touches, const char *header )
 	// If the touch moved, the tapCount is zero
 	if ( touch.tapCount > 0 )
 	{
-		Rtt::KeyEvent downEvent( NULL, Rtt::KeyEvent::kDown, Rtt::KeyName::kButtonZ, 0, false, false, false, false );
-		[self dispatchEvent:(&downEvent)];
-		Rtt::KeyEvent upEvent( NULL, Rtt::KeyEvent::kUp, Rtt::KeyName::kButtonZ, 0, false, false, false, false );
-		[self dispatchEvent:(&upEvent)];
+		[self dispatchNavigationKey:Rtt::KeyName::kButtonZ withPhase:Rtt::KeyEvent::kDown];
+		[self dispatchNavigationKey:Rtt::KeyName::kButtonZ withPhase:Rtt::KeyEvent::kUp];
 	}
 #endif
 }
@@ -791,6 +792,16 @@ PrintTouches( NSSet *touches, const char *header )
 		t.SetId( touch );
 		[self dispatchEvent: (&t)];
 	}
+}
+
+- (void)dispatchNavigationKey:(const char *)keyName withPhase:(Rtt::KeyEvent::Phase)phase
+{
+	Rtt::PlatformInputDevice *device = NULL;
+#ifdef Rtt_TVOS_ENV
+	device = &static_cast<Rtt::TVOSDevice&>(_runtime->Platform().GetDevice()).GetNavigationInputDevice();
+#endif
+	Rtt::KeyEvent e( device, phase, keyName, 0, false, false, false, false );
+	[self dispatchEvent:&e];
 }
 
 - (void)pollAndDispatchMotionEvents
@@ -948,16 +959,7 @@ PrintTouches( NSSet *touches, const char *header )
     }else{
         return NO;
     }
-    KeyEvent e(
-               NULL,
-               phase,
-               [keyName UTF8String],
-               0,
-               false,
-               false,
-               false,
-               false );
-    [self dispatchEvent: ( & e )];
+    [self dispatchNavigationKey:[keyName UTF8String] withPhase:phase];
     return YES;
 }
 
