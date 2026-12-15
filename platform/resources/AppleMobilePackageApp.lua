@@ -292,7 +292,7 @@ local function getCopyResourcesScript( src, dst, should_preserve, options )
 	-- Replace the placeholders in the script with the generated code (or an empty string if there was none)
 	local debugFlags = "-v --itemize-changes"
 	script = script:gsub("{{EXCLUDED_FILES}}", excludedFilesSh)
-	script = script:gsub("{{EXCLUDE_LUA_AND_BUILD_SETTINGS}}", "--exclude='**/*.lua' --exclude='build.settings'")
+	script = script:gsub("{{EXCLUDE_LUA_AND_BUILD_SETTINGS}}", "--exclude='*.lua' --exclude='build.settings'")
 	script = script:gsub("{{DEBUG_FLAGS}}", debugFlags)
 
 	script = args .. script
