@@ -8,7 +8,7 @@
 //////////////////////////////////////////////////////////////////////////////
 
 S2D_MIN_VER_IOS = 13.0
-S2D_MIN_VER_TVOS = 13.0
+S2D_MIN_VER_TVOS = 15.0
 S2D_MIN_VER_MACOS = 10.15
 
 GCC_PREPROCESSOR_DEFINITIONS = $(inherited) S2D_MIN_VER_IOS=$(S2D_MIN_VER_IOS) S2D_MIN_VER_TVOS=$(S2D_MIN_VER_TVOS) S2D_MIN_VER_MACOS=$(S2D_MIN_VER_MACOS)
