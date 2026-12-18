@@ -29,3 +29,15 @@ To run a gradle task in Android Studio, do the following:
 ![Android Studio Screenshot](https://i.imgur.com/ysKdRi9.png)
 
 Alternatively, you can double tab the Ctrl key on keyboard to show the "Run Anything" window, then type `gradle`, followed by space and desired gradle target to achieve same result as in step &#35;3.
+
+## Detect Google automated tests
+
+On Android, `system.getInfo("isGoogleAutomatedTest")` returns `true` when the [Firebase Test Lab setting](https://firebase.google.com/docs/test-lab/troubleshooting) is `"true"`. This includes Google Play pre-launch reports running on Test Lab. A missing or restricted setting returns `false`.
+
+To check the flag on a disposable emulator, print `system.getInfo("isGoogleAutomatedTest")` in `main.lua` and relaunch the app after each command. Expect `true`, `false`, then `false`.
+
+```sh
+adb -e shell settings put system firebase.test.lab true
+adb -e shell settings put system firebase.test.lab false
+adb -e shell settings delete system firebase.test.lab
+```

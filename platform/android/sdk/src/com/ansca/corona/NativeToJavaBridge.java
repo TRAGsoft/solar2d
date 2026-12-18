@@ -1258,6 +1258,20 @@ public class NativeToJavaBridge {
 			luaState.pushInteger(android.os.Build.VERSION.SDK_INT);
 			valuesPushed = 1;
 		}
+		else if (key.equals("isGoogleAutomatedTest")) {
+			// Firebase Test Lab sets this flag for hosted tests, including Google Play pre-launch reports.
+			boolean isGoogleAutomatedTest = false;
+			try {
+				String setting = android.provider.Settings.System.getString(
+						context.getContentResolver(), "firebase.test.lab");
+				isGoogleAutomatedTest = "true".equals(setting);
+			}
+			catch (SecurityException ex) {
+				// A restricted setting cannot confirm a test run.
+			}
+			luaState.pushBoolean(isGoogleAutomatedTest);
+			valuesPushed = 1;
+		}
 		else if (key.equals("androidDisplayDensityName")) {
 			// Fetch the display's density name, such as "hdpi" or "xhdpi".
 			String densityName = "unknown";
