@@ -17,7 +17,8 @@
                  android:banner="@drawable/banner"
                  android:label="@string/app_name"
                  @USER_LARGE_HEAP@
-                 @USER_IS_GAME@
+                 android:appCategory="game"
+                 android:isGame="true"
                  android:networkSecurityConfig="@xml/network_security_config"
                  tools:replace="android:icon"
                  >
@@ -30,7 +31,6 @@
 
 		<!-- The main Corona activity that runs the Corona project. -->
 		<activity android:name="com.ansca.corona.CoronaActivity"
-		          @USER_DEFAULT_ORIENTATION@
 		          android:label="@string/app_name"
 				  @USER_CORONA_ACTIVITY_ATTRIBUTES@
 				  android:configChanges="keyboard|keyboardHidden|navigation|screenSize|orientation"

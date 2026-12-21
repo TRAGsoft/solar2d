@@ -79,7 +79,6 @@ local mainIntentFilterCategories =
 }
 local intentFilters = {}
 local largeHeap = false
-local isGame = false
 local installLocation = "auto"
 local manifestChildXmlElements = {}
 local applicationChildXmlElements = {}
@@ -397,11 +396,6 @@ if "table" == type(buildSettings) then
 			largeHeap = buildSettings.android.largeHeap
 		end
 
-		-- Fetch the "isGame" flag.
-		if type(buildSettings.android.isGame) == "boolean" then
-			isGame = buildSettings.android.isGame
-		end
-
 		-- Fetch install location.
 		stringValue = buildSettings.android.installLocation
 		if ("string" == type( stringValue )) and (string.len( stringValue ) > 0) then
@@ -547,16 +541,6 @@ if largeHeap == true then
 	stringBuffer = 'android:largeHeap="true"'
 end
 manifestKeys.USER_LARGE_HEAP = stringBuffer
-
--- Create an "isGame" application tag attribute if set.
-stringBuffer = ""
-if isGame == true then
-	stringBuffer = 'android:isGame="true"'
-end
-manifestKeys.USER_IS_GAME = stringBuffer
-
--- Set the default orientation and create a meta-data tag for it as well. (unspecified so OS can resolve it)
-manifestKeys.USER_DEFAULT_ORIENTATION = stringBuffer
 
 -- Create "permission" tags.
 stringBuffer = ""

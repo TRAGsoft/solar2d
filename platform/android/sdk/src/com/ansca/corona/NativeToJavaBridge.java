@@ -1258,6 +1258,10 @@ public class NativeToJavaBridge {
 			luaState.pushInteger(android.os.Build.VERSION.SDK_INT);
 			valuesPushed = 1;
 		}
+		else if (key.equals("isAndroidTV")) {
+			luaState.pushBoolean(packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK));
+			valuesPushed = 1;
+		}
 		else if (key.equals("isGoogleAutomatedTest")) {
 			// Firebase Test Lab sets this flag for hosted tests, including Google Play pre-launch reports.
 			boolean isGoogleAutomatedTest = false;

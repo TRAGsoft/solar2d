@@ -39,7 +39,6 @@ settings =
 
 		versionCode = "",
 		supportsTV = true,
-		isGame = true,
 		allowAppsReadOnlyAccessToFiles = false,
 		minSdkVersion = "",
 		largeHeap = true,

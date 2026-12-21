@@ -1,5 +1,11 @@
 # How to Build Solar2D's Android Software
 
+## Android games and TV
+
+This fork classifies all Android builds as games on the application element. It sets `android:appCategory="game"` on modern Android and keeps `android:isGame="true"` for pre-26 devices and TV launchers. Projects can omit `android.isGame` in build.settings.
+
+Set `android.supportsTV = true` in build.settings to add the TV launcher and make touch input optional. In Lua, `system.getInfo("isAndroidTV")` checks Android's Leanback system feature independently of controller type. It returns a boolean on Android.
+
 ## Setup
 
 To check out repository on proper branch use this command:
