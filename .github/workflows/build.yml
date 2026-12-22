@@ -460,6 +460,7 @@ jobs:
     needs:
       - Windows-Simulator
       - macOS-Simulator
+      - build-tools
     steps:
       - uses: actions/checkout@v4
       - run: ./tools/GHAction/daily_env.sh
@@ -471,12 +472,17 @@ jobs:
         with:
           name: Simulator-Windows
           path: Simulator-Windows
+      - uses: actions/download-artifact@v4
+        with:
+          name: BuildTools
+          path: BuildTools
       - name: Rename Artifacts
         run: |
           set -x
           mkdir artifacts
           mv Simulator-macOS/Solar2D-${{ env.YEAR }}.${{ env.BUILD }}.${{ env.FORK_BUILD_NAME }}.dmg artifacts/Solar2D-macOS-${{ env.YEAR }}.${{ env.BUILD }}.${{ env.FORK_BUILD_NAME }}.dmg
           mv Simulator-Windows/Solar2D-${{ env.YEAR }}.${{ env.BUILD }}.${{ env.FORK_BUILD_NAME }}.msi artifacts/Solar2D-Windows-${{ env.YEAR }}.${{ env.BUILD }}.${{ env.FORK_BUILD_NAME }}.msi
+          mv BuildTools/AndroidDebugSymbols.zip artifacts/AndroidDebugSymbols-${{ env.YEAR }}.${{ env.BUILD }}.${{ env.FORK_BUILD_NAME }}.zip
       - name: Create Release
         uses: softprops/action-gh-release@v2.1.0
         with:

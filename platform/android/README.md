@@ -6,6 +6,10 @@ This fork classifies all Android builds as games on the application element. It 
 
 Set `android.supportsTV = true` in build.settings to add the TV launcher and make touch input optional. In Lua, `system.getInfo("isAndroidTV")` checks Android's Leanback system feature independently of controller type. It returns a boolean on Android.
 
+## Android debug symbols
+
+The `BuildTools` artifact includes `AndroidDebugSymbols.zip` with the unstripped engine libraries grouped by ABI. Tagged releases attach it as `AndroidDebugSymbols-<year>.<build>.<fork>.zip`. Use the archive from the same engine build as the app. Native plugins may need their own symbols.
+
 ## Setup
 
 To check out repository on proper branch use this command:

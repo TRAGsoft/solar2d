@@ -38,3 +38,8 @@ cp -v "$WORKSPACE/sdk/dmg/Corona3rdPartyLicenses.txt" "$CORONA_DIR/shared/resour
 
 mkdir -p "$WORKSPACE/output"
 COPYFILE_DISABLE=1 tar -C "$STAGING_DIR" -czvf "$WORKSPACE/output/Native.tar.gz" Native
+
+(
+	cd "$WORKSPACE/platform/android/sdk/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib/"
+	zip -9 "$WORKSPACE/output/AndroidDebugSymbols.zip" -r .
+)
