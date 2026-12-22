@@ -390,6 +390,52 @@ SetLaunchArgs( UIApplication *application, NSDictionary *launchOptions, Rtt::Run
 	return result;
 }
 
+#if ! defined( Rtt_TVOS_ENV )
+- (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)activity
+	restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler
+{
+	id<CoronaDelegate> delegate = [self getCoronaAppDelegate];
+	if ( [delegate respondsToSelector:_cmd] &&
+		[delegate application:application continueUserActivity:activity restorationHandler:restorationHandler] )
+	{
+		return YES;
+	}
+
+	// Route Universal Links through the same Lua event as Android App Links.
+	if ( ! [activity.activityType isEqualToString:NSUserActivityTypeBrowsingWeb] )
+	{
+		return NO;
+	}
+
+	NSURL *url = activity.webpageURL;
+	NSString *scheme = url.scheme.lowercaseString;
+	Rtt::Runtime *runtime = view.runtime;
+	if ( ! runtime || ! url.host.length || !( [scheme isEqualToString:@"https"] || [scheme isEqualToString:@"http"] ) )
+	{
+		return NO;
+	}
+
+	if ( runtime->IsProperty( Rtt::Runtime::kIsApplicationExecuting ) )
+	{
+		Rtt::SystemOpenEvent event( url.absoluteString.UTF8String );
+		runtime->DispatchEvent( event );
+	}
+	else
+	{
+		// The device shell can still be loading. Pass the link to main.lua once.
+		SetLaunchArgs( application, @{ UIApplicationLaunchOptionsURLKey: url }, runtime );
+	}
+	return YES;
+}
+
+static BOOL
+IsUniversalLinkLaunch( NSDictionary *launchOptions )
+{
+	NSDictionary *activity = launchOptions[UIApplicationLaunchOptionsUserActivityDictionaryKey];
+	return [activity[UIApplicationLaunchOptionsUserActivityTypeKey] isEqualToString:NSUserActivityTypeBrowsingWeb];
+}
+#endif
+
 - (void)didLoadMain:(id<CoronaRuntime>)runtime
 {
 
@@ -414,6 +460,10 @@ SetLaunchArgs( UIApplication *application, NSDictionary *launchOptions, Rtt::Run
 		result = [[self getCoronaAppDelegate] application:application willFinishLaunchingWithOptions:launchOptions];
 	}
 
+#if ! defined( Rtt_TVOS_ENV )
+	// UIKit delivers the actual URL to continueUserActivity after launch.
+	result = result || IsUniversalLinkLaunch( launchOptions );
+#endif
 	return result;
 }
 
@@ -426,7 +476,11 @@ SetLaunchArgs( UIApplication *application, NSDictionary *launchOptions, Rtt::Run
 	// NOTE: Default status bar style is set in Info.plist
 	[self initializeWithApplication:application options:launchOptions];
 
-	return [[self getCoronaAppDelegate] application:application didFinishLaunchingWithOptions:launchOptions];
+	BOOL result = [[self getCoronaAppDelegate] application:application didFinishLaunchingWithOptions:launchOptions];
+#if ! defined( Rtt_TVOS_ENV )
+	result = result || IsUniversalLinkLaunch( launchOptions );
+#endif
+	return result;
 }
 
 - (void)applicationWillTerminate:(UIApplication *)application

@@ -141,6 +141,20 @@
 }
 
 #if ! defined( Rtt_TVOS_ENV )
+- (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)activity
+	restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler
+{
+	for ( id delegate in _fCoronaPluginDelegates )
+	{
+		if ( [delegate respondsToSelector:_cmd] &&
+			[delegate application:application continueUserActivity:activity restorationHandler:restorationHandler] )
+		{
+			return YES;
+		}
+	}
+	return NO;
+}
+
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url sourceApplication:(NSString *)sourceApplication annotation:(id)annotation
 {
 	BOOL result = NO;
