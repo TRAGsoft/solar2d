@@ -59,7 +59,8 @@
 		<!-- Corona content provider required by the mail app to access this app's local files. -->
 		<provider android:name="com.ansca.corona.storage.FileContentProvider"
 		          android:authorities="@USER_ACTIVITY_PACKAGE@.files"
-		          android:exported="@USER_FILE_CONTENT_PROVIDER_EXPORTED@" />
+		          android:exported="@USER_FILE_CONTENT_PROVIDER_EXPORTED@"
+		          android:grantUriPermissions="true" />
 		
 		<!-- Corona service used to perform background operations such as managing notifications. -->
 		<service android:name="com.ansca.corona.CoronaService" />

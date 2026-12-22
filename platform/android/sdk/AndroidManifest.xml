@@ -27,7 +27,8 @@
         <provider
             android:name="com.ansca.corona.storage.FileContentProvider"
             android:authorities="${applicationId}.files"
-            android:exported="true"/>
+            android:exported="false"
+            android:grantUriPermissions="true" />
         <!-- Corona service used to perform background operations such as managing notifications. -->
         <service android:name="com.ansca.corona.CoronaService" />
 

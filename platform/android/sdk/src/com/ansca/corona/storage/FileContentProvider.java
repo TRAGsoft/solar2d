@@ -11,19 +11,10 @@ package com.ansca.corona.storage;
 
 
 /**
- * This provider allows other applications read-only access to this application's files under its
- * private directory under internal storage, as well as its asset files within the APK's "assets"
- * directory. This class is needed because other applications
- * do not have permission to access this application's private files for tasks such as attaching files
- * to an e-mail, posting a photo to a social media app etc.
- * <p>
- * In order for another application to access a file belonging to this application, you must create
- * a "content://" URI which references that file by calling this class' createContentUriForFile() method.
- * The other application will then use this content URI to communicate with this provider to retrieve
- * information about that file and open an input stream to it.
- * <p>
- * If you do not want to expose your application's files to other applications,
- * then you should set the provider's "exported" attribute to false in the "AndroidManifest.xml" file.
+ * Shares individual files from private storage or the APK's assets. The provider is private
+ * by default. To share a file, use createContentUriForFile() and include the returned URI
+ * in the outgoing intent with FLAG_GRANT_READ_URI_PERMISSION. This gives the recipient
+ * temporary read access to that file.
  * <p>
  * An instance of this class will be automatically created by the Android OS upon application startup.
  * You should never create an instance of this class yourself.

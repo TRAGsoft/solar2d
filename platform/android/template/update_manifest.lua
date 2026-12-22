@@ -84,7 +84,7 @@ local manifestChildXmlElements = {}
 local applicationChildXmlElements = {}
 local googlePlayGamesAppId = false
 local facebookAppId = false
-local allowAppsReadOnlyAccessToFiles = true
+local allowAppsReadOnlyAccessToFiles = false
 local strings = {}
 local apkFiles = { "...NONE..." } -- necessary due to the way ant treats empty filelists
 
