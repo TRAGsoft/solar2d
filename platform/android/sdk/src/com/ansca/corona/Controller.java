@@ -587,6 +587,9 @@ public class Controller {
 			
 			// Set up an intent to open the file via an external application that supports its file type.
 			intent = new android.content.Intent(android.content.Intent.ACTION_VIEW, uri);
+			if ((context.getPackageName() + ".files").equals(uri.getAuthority())) {
+				intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+			}
 			if (mimeTypeName != null) {
 				intent.setDataAndType(uri, mimeTypeName);
 			}
