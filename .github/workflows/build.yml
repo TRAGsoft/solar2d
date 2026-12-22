@@ -21,7 +21,7 @@ jobs:
   source-code:
     name: Check out and process source code
     if: "!contains(github.ref, 'refs/tags/') || github.repository == 'TRAGsoft/solar2d'"
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - run: CDR="$(basename "$(pwd)")" ; cd .. ; rm -rf "$CDR" ; mkdir -p "$CDR" ; cd "$CDR"
       - uses: actions/checkout@v4
@@ -40,7 +40,7 @@ jobs:
     needs:
       - source-code
       - collect-ios-templates
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - run: CDR="$(basename "$(pwd)")" ; cd .. ; rm -rf "$CDR" ; mkdir -p "$CDR" ; cd "$CDR"
       - name: Get processed code
@@ -72,7 +72,7 @@ jobs:
     strategy:
       matrix:
         runner:
-          - macos-26
+          - macos-26-intel
         xcode:
           - Xcode_26.4
         target:
@@ -136,7 +136,7 @@ jobs:
       - source-code
       - build-tools
     if: (! failure() && ! cancelled())
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - run: CDR="$(basename "$(pwd)")" ; cd .. ; rm -rf "$CDR" ; mkdir -p "$CDR" ; cd "$CDR"
       - name: Get processed code
@@ -157,10 +157,8 @@ jobs:
         run: brew install python-setuptools
       - name: install appdmg
         run: npm install -g appdmg
-      - name: install imagemagick
-        run: brew install imagemagick gs || true
       - name: freshen icu4c for node
-        run: brew upgrade icu4c || brew install icu4c
+        run: node --version || brew install icu4c
       - name: Build DMG
         run: ./tools/GHAction/build_dmg.sh
         env:
@@ -196,7 +194,7 @@ jobs:
           exit 1
 
   check-notarization:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - name: Check notarization credentials
         run: |
