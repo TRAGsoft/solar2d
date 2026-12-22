@@ -128,13 +128,13 @@
 	for ( id delegate in _fCoronaPluginDelegates ) {
 		if ( [delegate respondsToSelector:_cmd] && delegate != _fEnterpriseDelegate )
 		{
-			[delegate application:application openURL:url options:launchOptions];
+			result = [delegate application:application openURL:url options:launchOptions] || result;
 		}
 	}
 
 	if ( [_fEnterpriseDelegate respondsToSelector:_cmd] )
 	{
-		result = [_fEnterpriseDelegate application:application openURL:url options:launchOptions];
+		result = [_fEnterpriseDelegate application:application openURL:url options:launchOptions] || result;
 	}
 
 	return result;
@@ -148,13 +148,13 @@
 	for ( id delegate in _fCoronaPluginDelegates ) {
 		if ( [delegate respondsToSelector:_cmd] && delegate != _fEnterpriseDelegate )
 		{
-			[delegate application:application openURL:url sourceApplication:sourceApplication annotation:annotation];
+			result = [delegate application:application openURL:url sourceApplication:sourceApplication annotation:annotation] || result;
 		}
 	}
 
 	if ( [_fEnterpriseDelegate respondsToSelector:_cmd] )
 	{
-		result = [_fEnterpriseDelegate application:application openURL:url sourceApplication:sourceApplication annotation:annotation];
+		result = [_fEnterpriseDelegate application:application openURL:url sourceApplication:sourceApplication annotation:annotation] || result;
 	}
 
 	return result;
