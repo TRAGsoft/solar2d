@@ -17,12 +17,7 @@
             android:name="com.ansca.corona.CoronaActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|screenSize|orientation"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:icon="@mipmap/ic_launcher" />
         <activity android:name="com.ansca.corona.notifications.OnNotificationReceiverActivity"
                android:noHistory="true"
                android:excludeFromRecents="true"
